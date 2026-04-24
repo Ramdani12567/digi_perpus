@@ -12,17 +12,19 @@
     <style>
         :root {
             --sidebar-bg: #0f1117;
-            --sidebar-border: rgba(255,255,255,0.06);
+            --sidebar-border: rgba(255, 255, 255, 0.06);
             --accent: #4f7fff;
             --accent-glow: rgba(79, 127, 255, 0.25);
             --accent-soft: rgba(79, 127, 255, 0.12);
             --text-muted: #6b7280;
             --surface: #ffffff;
             --body-bg: #f4f6fb;
-            --card-border: rgba(0,0,0,0.07);
+            --card-border: rgba(0, 0, 0, 0.07);
         }
 
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
@@ -39,7 +41,9 @@
             display: flex;
             flex-direction: column;
             position: fixed;
-            top: 0; left: 0; bottom: 0;
+            top: 0;
+            left: 0;
+            bottom: 0;
             z-index: 50;
             border-right: 1px solid var(--sidebar-border);
         }
@@ -50,15 +54,21 @@
         }
 
         .brand-icon {
-            width: 40px; height: 40px;
+            width: 40px;
+            height: 40px;
             background: linear-gradient(135deg, var(--accent), #7c6fff);
             border-radius: 12px;
-            display: flex; align-items: center; justify-content: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             margin-bottom: 14px;
             box-shadow: 0 4px 16px var(--accent-glow);
         }
 
-        .brand-icon i { color: #fff; font-size: 16px; }
+        .brand-icon i {
+            color: #fff;
+            font-size: 16px;
+        }
 
         .brand-title {
             font-family: 'DM Serif Display', serif;
@@ -94,7 +104,9 @@
             margin: 20px 0 8px;
         }
 
-        .nav-label:first-child { margin-top: 0; }
+        .nav-label:first-child {
+            margin-top: 0;
+        }
 
         .nav-link {
             display: flex;
@@ -112,7 +124,7 @@
         }
 
         .nav-link:hover {
-            background: rgba(255,255,255,0.05);
+            background: rgba(255, 255, 255, 0.05);
             color: #e5e7eb;
         }
 
@@ -125,20 +137,25 @@
         .nav-link.active::before {
             content: '';
             position: absolute;
-            left: 0; top: 50%;
+            left: 0;
+            top: 50%;
             transform: translateY(-50%);
-            width: 3px; height: 60%;
+            width: 3px;
+            height: 60%;
             background: var(--accent);
             border-radius: 0 3px 3px 0;
             box-shadow: 0 0 8px var(--accent-glow);
         }
 
         .nav-link .nav-icon {
-            width: 32px; height: 32px;
+            width: 32px;
+            height: 32px;
             border-radius: 8px;
-            display: flex; align-items: center; justify-content: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             font-size: 13px;
-            background: rgba(255,255,255,0.04);
+            background: rgba(255, 255, 255, 0.04);
             flex-shrink: 0;
             transition: background 0.18s;
         }
@@ -148,14 +165,14 @@
         }
 
         .nav-link:hover .nav-icon {
-            background: rgba(255,255,255,0.08);
+            background: rgba(255, 255, 255, 0.08);
         }
 
         /* Sidebar footer */
         .sidebar-footer {
             padding: 16px;
             border-top: 1px solid var(--sidebar-border);
-            background: rgba(0,0,0,0.2);
+            background: rgba(0, 0, 0, 0.2);
         }
 
         .user-card {
@@ -164,33 +181,47 @@
             gap: 11px;
             padding: 10px 12px;
             border-radius: 10px;
-            background: rgba(255,255,255,0.04);
+            background: rgba(255, 255, 255, 0.04);
             margin-bottom: 8px;
         }
 
         .user-avatar {
-            width: 34px; height: 34px;
+            width: 34px;
+            height: 34px;
             border-radius: 10px;
             background: linear-gradient(135deg, var(--accent), #7c6fff);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 12px; font-weight: 700; color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #fff;
             flex-shrink: 0;
         }
 
         .user-name {
-            font-size: 13px; font-weight: 600; color: #e5e7eb;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            font-size: 13px;
+            font-weight: 600;
+            color: #e5e7eb;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .user-role {
-            font-size: 10.5px; color: #4b5563; font-weight: 500;
+            font-size: 10.5px;
+            color: #4b5563;
+            font-weight: 500;
         }
 
         .logout-btn {
-            display: flex; align-items: center; gap: 9px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
             padding: 9px 12px;
             border-radius: 10px;
-            font-size: 13px; font-weight: 500;
+            font-size: 13px;
+            font-weight: 500;
             color: #f87171;
             text-decoration: none;
             transition: all 0.18s;
@@ -202,9 +233,12 @@
         }
 
         .logout-btn .nav-icon {
-            width: 32px; height: 32px;
+            width: 32px;
+            height: 32px;
             border-radius: 8px;
-            display: flex; align-items: center; justify-content: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             background: rgba(239, 68, 68, 0.08);
         }
 
@@ -218,14 +252,18 @@
 
         /* Topbar */
         .topbar {
-            position: sticky; top: 0; z-index: 40;
-            background: rgba(255,255,255,0.85);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--card-border);
             padding: 0 28px;
             height: 64px;
-            display: flex; align-items: center; justify-content: space-between;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
 
         .page-title {
@@ -236,7 +274,9 @@
         }
 
         .topbar-right {
-            display: flex; align-items: center; gap: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .date-badge {
@@ -257,7 +297,9 @@
 
         /* Alerts */
         .alert {
-            display: flex; align-items: center; gap: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
             padding: 14px 18px;
             border-radius: 12px;
             margin-bottom: 20px;
@@ -274,10 +316,15 @@
         }
 
         .alert-success .alert-icon {
-            width: 32px; height: 32px; border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
             background: #dcfce7;
-            display: flex; align-items: center; justify-content: center;
-            color: #16a34a; flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #16a34a;
+            flex-shrink: 0;
         }
 
         .alert-error {
@@ -287,16 +334,28 @@
         }
 
         .alert-error .alert-icon {
-            width: 32px; height: 32px; border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
             background: #ffe4e6;
-            display: flex; align-items: center; justify-content: center;
-            color: #e11d48; flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e11d48;
+            flex-shrink: 0;
         }
 
         /* Page fade-in */
         @keyframes fadeSlideIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to   { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .page-content {
@@ -304,9 +363,18 @@
         }
 
         /* Scrollbar */
-        .sidebar-nav::-webkit-scrollbar { width: 4px; }
-        .sidebar-nav::-webkit-scrollbar-track { background: transparent; }
-        .sidebar-nav::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+        .sidebar-nav::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar-nav::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar-nav::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 4px;
+        }
     </style>
 </head>
 
@@ -314,8 +382,11 @@
 
     {{-- DEMO ONLY: remove below block in production --}}
     <style>
-    /* Demo mode helpers */
-    .demo-body { background: var(--body-bg); min-height: 100vh; }
+        /* Demo mode helpers */
+        .demo-body {
+            background: var(--body-bg);
+            min-height: 100vh;
+        }
     </style>
 
     <aside class="sidebar">
@@ -333,25 +404,25 @@
             <div class="nav-label">Menu Utama</div>
 
             <a href="{{ route('admin.dashboard') }}"
-               class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                 <span class="nav-icon"><i class="fas fa-chart-pie"></i></span>
                 Dashboard
             </a>
 
             <a href="{{ route('admin.books.index') }}"
-               class="nav-link {{ request()->routeIs('admin.books.*') ? 'active' : '' }}">
+                class="nav-link {{ request()->routeIs('admin.books.*') ? 'active' : '' }}">
                 <span class="nav-icon"><i class="fas fa-book"></i></span>
                 Kelola Buku
             </a>
 
             <a href="{{ route('admin.members.index') }}"
-               class="nav-link {{ request()->routeIs('admin.anggota.*') ? 'active' : '' }}">
+                class="nav-link {{ request()->routeIs('admin.anggota.*') ? 'active' : '' }}">
                 <span class="nav-icon"><i class="fas fa-users"></i></span>
                 Kelola Anggota
             </a>
 
             <a href="{{ route('admin.transaksi.index') }}"
-               class="nav-link {{ request()->routeIs('admin.transaksi.*') ? 'active' : '' }}">
+                class="nav-link {{ request()->routeIs('admin.transaksi.*') ? 'active' : '' }}">
                 <span class="nav-icon"><i class="fas fa-arrow-right-arrow-left"></i></span>
                 Transaksi
             </a>
@@ -360,17 +431,32 @@
         <!-- Footer -->
         <div class="sidebar-footer">
             <div class="user-card">
-                <div class="user-avatar">{{ substr(Auth::user()->name, 0, 2) }}</div>
+                <div class="user-avatar">
+                    {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
+                </div>
+
                 <div>
                     <div class="user-name">{{ Auth::user()->name }}</div>
                     <div class="user-role">Administrator</div>
                 </div>
             </div>
-            <a href="{{ route('logout') }}" class="logout-btn"
-               onclick="return confirm('Apakah Anda yakin ingin keluar?')">
-                <span class="nav-icon"><i class="fas fa-arrow-right-from-bracket"></i></span>
-                Keluar
-            </a>
+
+            <form action="{{ route('logout') }}"
+                method="POST"
+                onsubmit="return confirm('Apakah Anda yakin ingin keluar?')">
+
+                @csrf
+
+                <button type="submit" class="logout-btn"
+                    style="width:100%; border:none; background:none; cursor:pointer;">
+
+                    <span class="nav-icon">
+                        <i class="fas fa-arrow-right-from-bracket"></i>
+                    </span>
+
+                    Keluar
+                </button>
+            </form>
         </div>
     </aside>
 
@@ -419,4 +505,5 @@
         });
     </script>
 </body>
+
 </html>

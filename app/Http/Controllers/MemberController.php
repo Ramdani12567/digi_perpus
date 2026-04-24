@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Member;
+use App\Models\Loan;
+use App\Models\Wishlist;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -15,6 +17,7 @@ class MemberController extends Controller
     public function index()
     {
         $members = Member::with('user')->latest()->get();
+
         return view('admin.members.index', compact('members'));
     }
 
@@ -43,7 +46,12 @@ class MemberController extends Controller
             'email' => 'nullable|email|unique:members',
         ]);
 
-        // Buat akun login
+        /*
+        |--------------------------------------------------------------------------
+        | Buat akun login
+        |--------------------------------------------------------------------------
+        */
+
         $user = User::create([
             'name' => $request->name,
             'username' => $request->username,
@@ -51,7 +59,12 @@ class MemberController extends Controller
             'role' => 'siswa',
         ]);
 
-        // Buat data member
+        /*
+        |--------------------------------------------------------------------------
+        | Buat data member
+        |--------------------------------------------------------------------------
+        */
+
         Member::create([
             'user_id' => $user->id,
             'nisn' => $request->nisn,
@@ -62,12 +75,13 @@ class MemberController extends Controller
             'email' => $request->email,
         ]);
 
-        return redirect()->route('admin.members.index')
+        return redirect()
+            ->route('admin.members.index')
             ->with('success', 'Akun siswa berhasil dibuat!');
     }
 
     // ==============================
-    // EDIT
+    // FORM EDIT
     // ==============================
     public function edit(Member $member)
     {
@@ -75,7 +89,7 @@ class MemberController extends Controller
     }
 
     // ==============================
-    // UPDATE
+    // UPDATE DATA MEMBER
     // ==============================
     public function update(Request $request, Member $member)
     {
@@ -89,12 +103,22 @@ class MemberController extends Controller
             'email' => 'nullable|email|unique:members,email,' . $member->id,
         ]);
 
-        // Update user
+        /*
+        |--------------------------------------------------------------------------
+        | Update user
+        |--------------------------------------------------------------------------
+        */
+
         $member->user->update([
             'name' => $request->name,
         ]);
 
-        // Update member
+        /*
+        |--------------------------------------------------------------------------
+        | Update member
+        |--------------------------------------------------------------------------
+        */
+
         $member->update([
             'nisn' => $request->nisn,
             'nama_lengkap' => $request->nama_lengkap,
@@ -104,7 +128,8 @@ class MemberController extends Controller
             'email' => $request->email,
         ]);
 
-        return redirect()->route('admin.members.index')
+        return redirect()
+            ->route('admin.members.index')
             ->with('success', 'Data anggota berhasil diperbarui.');
     }
 
@@ -114,14 +139,17 @@ class MemberController extends Controller
     public function resetPassword(User $user)
     {
         $user->update([
-            'password' => Hash::make('123456')
+            'password' => Hash::make('123456'),
         ]);
 
-        return back()->with('success', 'Password berhasil direset ke: 123456');
+        return back()->with(
+            'success',
+            'Password berhasil direset ke: 123456'
+        );
     }
 
     // ==============================
-    // DELETE
+    // DELETE MEMBER
     // ==============================
     public function destroy(Member $member)
     {
@@ -130,7 +158,10 @@ class MemberController extends Controller
         $member->delete();
         $user->delete();
 
-        return back()->with('success', 'Anggota berhasil dihapus.');
+        return back()->with(
+            'success',
+            'Anggota berhasil dihapus.'
+        );
     }
 
     // ==============================
@@ -139,6 +170,67 @@ class MemberController extends Controller
     public function profile()
     {
         $user = auth()->user();
-        return view('siswa.profile', compact('user'));
+
+        $total_pinjaman = Loan::where('user_id', $user->id)->count();
+
+        $wishlist_count = Wishlist::where('user_id', $user->id)->count();
+
+        $total_denda = Loan::where('user_id', $user->id)
+            ->sum('total_denda');
+
+        return view('siswa.profile', compact(
+            'user',
+            'total_pinjaman',
+            'wishlist_count',
+            'total_denda'
+        ));
+    }
+
+    // ==============================
+    // UPDATE PROFILE SISWA
+    // ==============================
+    public function updateProfile(Request $request)
+    {
+        $user = auth()->user();
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'password' => 'nullable|min:6|confirmed',
+            'foto_profile' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        ]);
+
+        $data = [
+            'name' => $request->name,
+        ];
+
+        /*
+        |--------------------------------------------------------------------------
+        | Update password jika diisi
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->filled('password')) {
+            $data['password'] = Hash::make($request->password);
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Upload foto profile
+        |--------------------------------------------------------------------------
+        */
+
+        if ($request->hasFile('foto_profile')) {
+            $path = $request->file('foto_profile')
+                ->store('profiles', 'public');
+
+            $data['foto_profile'] = $path;
+        }
+
+        $user->update($data);
+
+        return back()->with(
+            'success',
+            'Profil berhasil diperbarui'
+        );
     }
 }

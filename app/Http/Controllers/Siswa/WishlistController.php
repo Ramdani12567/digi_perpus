@@ -5,38 +5,51 @@ namespace App\Http\Controllers\Siswa;
 use App\Http\Controllers\Controller;
 use App\Models\Wishlist;
 use App\Models\Book;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class WishlistController extends Controller
 {
     public function index()
     {
-        $wishlists = Wishlist::where('user_id', Auth::id())->with('book')->get();
-        return view('siswa.wishlist', compact('wishlists'));
+        $wishlists = Wishlist::where('user_id', Auth::id())
+            ->with('book')
+            ->latest()
+            ->get();
+
+        return view('siswa.wishlist.index', compact('wishlists'));
     }
 
+    /**
+     * Toggle: kalau sudah ada → hapus, belum ada → tambah
+     */
     public function store(Book $book)
     {
-        // Cek apakah sudah ada di wishlist
-        $exists = Wishlist::where('user_id', Auth::id())->where('book_id', $book->id)->exists();
+        $existing = Wishlist::where('user_id', Auth::id())
+            ->where('book_id', $book->id)
+            ->first();
 
-        if (!$exists) {
-            Wishlist::create([
-                'user_id' => Auth::id(),
-                'book_id' => $book->id
-            ]);
-            return back()->with('success', 'Buku ditambahkan ke wishlist.');
+        if ($existing) {
+            $existing->delete();
+            return back()->with('info', 'Buku dihapus dari wishlist.');
         }
 
-        return back()->with('error', 'Buku sudah ada di wishlist kamu.');
+        Wishlist::create([
+            'user_id' => Auth::id(),
+            'book_id' => $book->id,
+        ]);
+
+        return back()->with('success', 'Buku ditambahkan ke wishlist! ❤️');
     }
 
-    public function destroy($id)
+    /**
+     * Hapus dari halaman wishlist pakai book_id
+     */
+    public function destroy(Book $book)
     {
-        $wishlist = Wishlist::where('user_id', Auth::id())->where('id', $id)->firstOrFail();
-        $wishlist->delete();
+        Wishlist::where('user_id', Auth::id())
+            ->where('book_id', $book->id)
+            ->delete();
 
-        return back()->with('success', 'Berhasil menghapus dari wishlist.');
+        return back()->with('info', 'Buku dihapus dari wishlist.');
     }
 }

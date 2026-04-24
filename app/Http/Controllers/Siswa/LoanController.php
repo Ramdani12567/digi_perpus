@@ -5,28 +5,23 @@ namespace App\Http\Controllers\Siswa;
 use App\Http\Controllers\Controller;
 use App\Models\Book;
 use App\Models\Loan;
+use App\Models\Wishlist;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class LoanController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | Daftar Buku
-    |--------------------------------------------------------------------------
-    */
     public function index()
     {
         $books = Book::latest()->get();
 
-        return view('siswa.pinjam', compact('books'));
+        $wishlistedIds = Wishlist::where('user_id', Auth::id())
+            ->pluck('book_id')
+            ->toArray();
+
+        return view('siswa.pinjam', compact('books', 'wishlistedIds'));
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Form Pinjam Buku
-    |--------------------------------------------------------------------------
-    */
     public function create(Book $book)
     {
         if ($book->stok <= 0) {
@@ -38,18 +33,12 @@ class LoanController extends Controller
         return view('siswa.pinjam.create', compact('book'));
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Simpan Pengajuan Pinjam
-    |--------------------------------------------------------------------------
-    */
     public function store(Book $book)
     {
         if ($book->stok <= 0) {
             return back()->with('error', 'Stok buku habis!');
         }
 
-        // Maksimal 3 buku aktif
         $cekPinjaman = Loan::where('user_id', Auth::id())
             ->whereIn('status', ['pending', 'dipinjam'])
             ->count();
@@ -58,7 +47,6 @@ class LoanController extends Controller
             return back()->with('error', 'Maksimal peminjaman 3 buku!');
         }
 
-        // Cegah pinjam buku yang sama
         $already = Loan::where('user_id', Auth::id())
             ->where('book_id', $book->id)
             ->whereIn('status', ['pending', 'dipinjam'])
@@ -71,13 +59,6 @@ class LoanController extends Controller
         DB::beginTransaction();
 
         try {
-            /*
-            IMPORTANT:
-            stok JANGAN dikurangi di sini.
-            stok hanya berkurang saat ADMIN approve.
-            status awal = pending
-            */
-
             Loan::create([
                 'user_id'        => Auth::id(),
                 'book_id'        => $book->id,
@@ -94,18 +75,10 @@ class LoanController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
 
-            return back()->with(
-                'error',
-                'Terjadi kesalahan, silakan coba lagi.'
-            );
+            return back()->with('error', 'Terjadi kesalahan, silakan coba lagi.');
         }
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Riwayat Peminjaman
-    |--------------------------------------------------------------------------
-    */
     public function riwayat()
     {
         $loans = Loan::where('user_id', Auth::id())

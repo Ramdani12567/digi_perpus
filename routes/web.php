@@ -1,40 +1,14 @@
 <?php
 
-// routes/web.php
-
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-
-/*
-|--------------------------------------------------------------------------
-| ADMIN
-|--------------------------------------------------------------------------
-*/
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
 use App\Http\Controllers\Admin\LoanController as AdminLoan;
-
-/*
-|--------------------------------------------------------------------------
-| SISWA
-|--------------------------------------------------------------------------
-*/
 use App\Http\Controllers\Siswa\DashboardController as SiswaDashboard;
 use App\Http\Controllers\Siswa\WishlistController;
 use App\Http\Controllers\Siswa\LoanController as SiswaLoan;
-
-/*
-|--------------------------------------------------------------------------
-| MASTER
-|--------------------------------------------------------------------------
-*/
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\MemberController;
-
-/*
-|--------------------------------------------------------------------------
-| PUBLIC
-|--------------------------------------------------------------------------
-*/
 
 Route::get('/', function () {
     if (auth()->check()) {
@@ -79,7 +53,7 @@ Route::middleware('auth')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | LOGOUT
+    | Logout
     |--------------------------------------------------------------------------
     */
 
@@ -98,8 +72,21 @@ Route::middleware('auth')->group(function () {
         ->name('admin.')
         ->group(function () {
 
+            /*
+            |--------------------------------------------------------------------------
+            | Dashboard
+            |--------------------------------------------------------------------------
+            */
+
             Route::get('/dashboard', [AdminDashboard::class, 'index'])
                 ->name('dashboard');
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Books & Members
+            |--------------------------------------------------------------------------
+            */
 
             Route::resource('books', BookController::class);
             Route::resource('members', MemberController::class);
@@ -108,6 +95,13 @@ Route::middleware('auth')->group(function () {
                 '/members/{user}/reset-password',
                 [MemberController::class, 'resetPassword']
             )->name('members.reset');
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Transaksi
+            |--------------------------------------------------------------------------
+            */
 
             Route::prefix('transaksi')
                 ->name('transaksi.')
@@ -122,10 +116,8 @@ Route::middleware('auth')->group(function () {
                     Route::post('/{loan}/reject', [AdminLoan::class, 'reject'])
                         ->name('reject');
 
-                    Route::patch(
-                        '/{loan}/kembali',
-                        [AdminLoan::class, 'validasiPengembalian']
-                    )->name('kembali');
+                    Route::patch('/{loan}/kembali', [AdminLoan::class, 'validasiPengembalian'])
+                        ->name('kembali');
                 });
 
             Route::get('/export-excel', [AdminLoan::class, 'exportExcel'])
@@ -144,8 +136,15 @@ Route::middleware('auth')->group(function () {
         ->name('siswa.')
         ->group(function () {
 
+            /*
+            |--------------------------------------------------------------------------
+            | Dashboard
+            |--------------------------------------------------------------------------
+            */
+
             Route::get('/dashboard', [SiswaDashboard::class, 'index'])
                 ->name('dashboard');
+
 
             /*
             |--------------------------------------------------------------------------
@@ -153,34 +152,39 @@ Route::middleware('auth')->group(function () {
             |--------------------------------------------------------------------------
             */
 
-            Route::prefix('buku')
-                ->name('buku.')
-                ->group(function () {
+            Route::get('/buku', [SiswaLoan::class, 'index'])
+                ->name('buku.index');
 
-                    Route::get('/', [SiswaLoan::class, 'index'])
-                        ->name('index');
-                });
 
             /*
             |--------------------------------------------------------------------------
-            | Peminjaman
+            | Form Pinjam Buku
             |--------------------------------------------------------------------------
             */
 
             Route::get('/pinjam/{book}', [SiswaLoan::class, 'create'])
                 ->name('loan.create');
 
-            Route::post('/pinjam/{book}', [SiswaLoan::class, 'store'])
-                ->name('loan.store');
 
             /*
             |--------------------------------------------------------------------------
-            | Riwayat
+            | Submit Peminjaman
+            |--------------------------------------------------------------------------
+            */
+
+            Route::post('/pinjam/{book}', [SiswaLoan::class, 'store'])
+                ->name('loan.store');
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | Riwayat Peminjaman
             |--------------------------------------------------------------------------
             */
 
             Route::get('/riwayat', [SiswaLoan::class, 'riwayat'])
                 ->name('riwayat');
+
 
             /*
             |--------------------------------------------------------------------------
@@ -202,6 +206,7 @@ Route::middleware('auth')->group(function () {
                         ->name('destroy');
                 });
 
+
             /*
             |--------------------------------------------------------------------------
             | Profile
@@ -210,5 +215,8 @@ Route::middleware('auth')->group(function () {
 
             Route::get('/profile', [MemberController::class, 'profile'])
                 ->name('profile');
+
+            Route::put('/profile/update', [MemberController::class, 'updateProfile'])
+                ->name('profile.update');
         });
 });
