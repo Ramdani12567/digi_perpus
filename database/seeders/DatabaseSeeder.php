@@ -3,29 +3,56 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use App\Models\User;
+use App\Models\Member;
+use App\Models\Book;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Akun Admin
-        $admin = \App\Models\User::create([
+        /*
+        |--------------------------------------------------------------------------
+        | AKUN ADMIN
+        |--------------------------------------------------------------------------
+        | Admin langsung verified supaya bisa login tanpa verifikasi email
+        */
+
+        $admin = User::create([
             'name' => 'Admin Perpus',
             'username' => 'admin',
-            'password' => bcrypt('password'),
+            'email' => 'admin@perpus.com',
+            'email_verified_at' => now(),
+            'password' => Hash::make('password'),
             'role' => 'admin',
         ]);
 
-        // Akun Siswa
-        $siswa = \App\Models\User::create([
+
+        /*
+        |--------------------------------------------------------------------------
+        | AKUN SISWA
+        |--------------------------------------------------------------------------
+        | Siswa belum verified → harus aktivasi email
+        */
+
+        $siswa = User::create([
             'name' => 'Siswa Teladan',
             'username' => 'siswa',
-            'password' => bcrypt('password'),
+            'email' => 'siswa@example.com',
+            'email_verified_at' => null,
+            'password' => Hash::make('password'),
             'role' => 'siswa',
         ]);
 
-        // Data Member
-        \App\Models\Member::create([
+
+        /*
+        |--------------------------------------------------------------------------
+        | DATA MEMBER SISWA
+        |--------------------------------------------------------------------------
+        */
+
+        Member::create([
             'user_id' => $siswa->id,
             'nisn' => '1234567890',
             'nama_lengkap' => 'Siswa Teladan',
@@ -34,13 +61,20 @@ class DatabaseSeeder extends Seeder
             'nomor_telepon' => '08123456789',
             'email' => 'siswa@example.com',
         ]);
-        // Contoh Buku
-        \App\Models\Book::create([
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | CONTOH BUKU
+        |--------------------------------------------------------------------------
+        */
+
+        Book::create([
             'judul' => 'Algoritma Pemrograman',
             'penulis' => 'Budi Raharjo',
-            'genre' => 'Pendidikan', // ⬅️ tambahin ini biar ga error
+            'genre' => 'Pendidikan',
             'stok' => 10,
-            'harga_buku' => 95000
+            'harga_buku' => 95000,
         ]);
     }
 }

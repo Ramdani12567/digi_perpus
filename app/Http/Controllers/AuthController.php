@@ -10,9 +10,6 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    // =========================
-    // VIEW
-    // =========================
     public function showLogin()
     {
         return view('auth.login');
@@ -23,9 +20,6 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    // =========================
-    // LOGIN
-    // =========================
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -37,6 +31,14 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             $user = Auth::user();
+
+            // Cek verifikasi email khusus siswa
+            if ($user->role === 'siswa' && !$user->hasVerifiedEmail()) {
+                Auth::logout();
+
+                return redirect()->route('verification.notice')
+                    ->with('error', 'Akun kamu belum terverifikasi. Silakan cek email.');
+            }
 
             if ($user->role === 'admin') {
                 return redirect()->route('admin.dashboard')
@@ -50,31 +52,27 @@ class AuthController extends Controller
         return back()->with('error', 'Username atau password salah.');
     }
 
-    // =========================
-    // REGISTER
-    // =========================
     public function register(Request $request)
     {
         $request->validate([
             'name'            => 'required|string|max:255',
             'username'        => 'required|string|unique:users,username',
+            'email'           => 'required|email|unique:users,email',
             'nisn'            => 'required|string|unique:members,nisn',
             'kelas'           => 'required|string',
             'alamat'          => 'required|string',
             'nomor_telepon'   => 'required|string',
-            'email'           => 'required|email|unique:members,email',
             'password'        => 'required|min:6',
         ]);
 
-        // Buat user
         $user = User::create([
             'name'     => $request->name,
             'username' => $request->username,
+            'email'    => $request->email,
             'password' => Hash::make($request->password),
             'role'     => 'siswa',
         ]);
 
-        // Buat member (WAJIB sesuai migration)
         Member::create([
             'user_id'        => $user->id,
             'nisn'           => $request->nisn,
@@ -85,16 +83,14 @@ class AuthController extends Controller
             'email'          => $request->email,
         ]);
 
-        // Auto login
         Auth::login($user);
 
-        return redirect()->route('siswa.dashboard')
-            ->with('success', 'Registrasi berhasil!');
+        $user->sendEmailVerificationNotification();
+
+        return redirect()->route('verification.notice')
+            ->with('success', 'Cek email kamu untuk verifikasi akun!');
     }
 
-    // =========================
-    // LOGOUT
-    // =========================
     public function logout(Request $request)
     {
         Auth::logout();
@@ -102,6 +98,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/login')->with('success', 'Berhasil logout.');
+        return redirect('/login')
+            ->with('success', 'Berhasil logout.');
     }
 }

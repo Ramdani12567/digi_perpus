@@ -4,7 +4,7 @@
 
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DEPPRIDE | PerpusDigital</title>
 
     <!-- FONT -->
@@ -22,15 +22,18 @@
             font-family: 'Inter', sans-serif;
             color: #0f172a;
         }
+
         /* ===== SIDEBAR ===== */
         .sidebar {
             min-height: 100vh;
             background: #ffffff;
             border-right: 1px solid #e2e8f0;
         }
+
         .sidebar h5 {
             font-weight: 600;
         }
+
         .sidebar .nav-link {
             color: #64748b;
             border-radius: 10px;
@@ -38,53 +41,65 @@
             margin-bottom: 6px;
             transition: all 0.2s ease;
         }
+
         .sidebar .nav-link:hover {
             background: #f1f5f9;
             color: #2563eb;
             transform: translateX(3px);
         }
+
         .sidebar .nav-link.active {
             background: #2563eb;
             color: white;
             box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
         }
+
         /* ===== CARD ===== */
         .card {
             border: none;
             border-radius: 14px;
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
         }
+
         /* ===== BUTTON ===== */
         .btn {
             border-radius: 10px;
         }
+
         .btn-primary {
             background: #2563eb;
             border: none;
         }
+
         .btn-primary:hover {
             background: #1d4ed8;
         }
+
         /* ===== TABLE ===== */
         .table {
             border-radius: 12px;
             overflow: hidden;
         }
+
         .table thead {
             background: #f8fafc;
         }
+
         .table tbody tr:hover {
             background: #f1f5f9;
         }
+
         /* ===== BADGE ===== */
         .badge {
             border-radius: 8px;
             padding: 6px 10px;
         }
+
         /* ===== SCROLL ===== */
         ::-webkit-scrollbar {
             width: 6px;
         }
+
         ::-webkit-scrollbar-thumb {
             background: #cbd5f5;
             border-radius: 10px;
@@ -153,10 +168,12 @@
                     <hr>
 
                     {{-- Logout dengan Form POST --}}
-                    <form action="{{ route('logout') }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin keluar?')">
+                    <form id="logout-form" action="{{ route('logout') }}" method="POST">
                         @csrf
-                        <button type="submit" style="width:100%; border:none; background:none; cursor:pointer; padding:0; font:inherit;">
-                            <span class="nav-icon"><i class="fas fa-arrow-right-from-bracket"></i></span>
+
+                        <button type="button" id="btn-logout"
+                            class="nav-link w-100 text-start border-0 bg-transparent">
+                            <i class="fas fa-arrow-right-from-bracket me-2"></i>
                             Keluar
                         </button>
                     </form>
@@ -175,6 +192,46 @@
     <!-- SCRIPT -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.getElementById('btn-logout').addEventListener('click', function() {
+
+            Swal.fire({
+                title: 'Keluar dari DEPPRIDE?',
+                text: "Kamu perlu login lagi untuk mengakses sistem",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Logout',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#2563eb',
+                cancelButtonColor: '#ef4444',
+                background: '#ffffff',
+                color: '#0f172a',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'rounded-4',
+                    confirmButton: 'px-4',
+                    cancelButton: 'px-4'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    Swal.fire({
+                        title: 'Logging out...',
+                        text: 'Sampai jumpa 👋',
+                        icon: 'success',
+                        timer: 1200,
+                        showConfirmButton: false,
+                        background: '#ffffff'
+                    });
+
+                    setTimeout(() => {
+                        document.getElementById('logout-form').submit();
+                    }, 1000);
+                }
+            });
+
+        });
+    </script>
 </body>
 
 </html>

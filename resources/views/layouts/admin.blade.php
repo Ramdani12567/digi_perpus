@@ -441,19 +441,14 @@
                 </div>
             </div>
 
-            <form action="{{ route('logout') }}"
-                method="POST"
-                onsubmit="return confirm('Apakah Anda yakin ingin keluar?')">
-
+            <form id="logout-form" action="{{ route('logout') }}" method="POST">
                 @csrf
 
-                <button type="submit" class="logout-btn"
+                <button type="button" id="btn-logout" class="logout-btn"
                     style="width:100%; border:none; background:none; cursor:pointer;">
-
                     <span class="nav-icon">
                         <i class="fas fa-arrow-right-from-bracket"></i>
                     </span>
-
                     Keluar
                 </button>
             </form>
@@ -494,14 +489,43 @@
         </main>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            setTimeout(() => {
-                document.querySelectorAll('.alert-auto-hide').forEach(el => {
-                    el.style.opacity = '0';
-                    setTimeout(() => el.remove(), 500);
-                });
-            }, 4000);
+        document.getElementById('btn-logout').addEventListener('click', function() {
+
+            Swal.fire({
+                title: 'Logout dari Admin Panel?',
+                text: "Kamu akan keluar dari sistem perpustakaan",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Logout',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#4f7fff',
+                cancelButtonColor: '#ef4444',
+                background: '#ffffff',
+                color: '#0f172a',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'rounded-4'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    Swal.fire({
+                        title: 'Logging out...',
+                        text: 'Sampai jumpa 👋',
+                        icon: 'success',
+                        timer: 1200,
+                        showConfirmButton: false,
+                        background: '#ffffff'
+                    });
+
+                    setTimeout(() => {
+                        document.getElementById('logout-form').submit();
+                    }, 900);
+                }
+            });
+
         });
     </script>
 </body>

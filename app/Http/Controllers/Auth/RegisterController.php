@@ -6,44 +6,48 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use App\Models\Member;
+use Illuminate\Support\Facades\Auth;
 
 class RegisterController extends Controller
 {
     public function register(Request $request)
     {
-        // ✅ VALIDASI
         $request->validate([
-            'username' => 'required|unique:users',
-            'password' => 'required|min:6',
-            'nisn' => 'required|unique:members',
-            'email' => 'required|email|unique:members',
-            'nama_lengkap' => 'required',
-            'kelas' => 'required',
+            'name' => 'required|string|max:255',
+            'username' => 'required|string|unique:users,username',
+            'nisn' => 'required|string|unique:members,nisn',
+            'kelas' => 'required|string',
+            'alamat' => 'required|string',
+            'nomor_telepon' => 'required|string',
+            'email' => 'required|email|unique:users,email|unique:members,email',
+            'password' => 'required|min:6|confirmed',
         ]);
 
-        // ✅ BUAT USER
         $user = User::create([
-            'name' => $request->nama_lengkap,
+            'name' => $request->name,
             'username' => $request->username,
-            'password' => Hash::make($request->password), // FIX
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
             'role' => 'siswa',
         ]);
 
-        // ✅ BUAT MEMBER (RELASI)
-        $user->member()->create([
+        Member::create([
+            'user_id' => $user->id,
             'nisn' => $request->nisn,
-            'nama_lengkap' => $request->nama_lengkap,
+            'nama_lengkap' => $request->name,
             'kelas' => $request->kelas,
             'alamat' => $request->alamat,
             'nomor_telepon' => $request->nomor_telepon,
             'email' => $request->email,
         ]);
 
-        // ✅ EMAIL VERIFICATION (OPTIONAL)
-        if (method_exists($user, 'sendEmailVerificationNotification')) {
-            $user->sendEmailVerificationNotification();
-        }
+        $user->sendEmailVerificationNotification();
 
-        return redirect('/login')->with('success', 'Registrasi berhasil! Silakan login.');
+        Auth::login($user);
+
+        return redirect()
+            ->route('verification.notice')
+            ->with('success', 'Registrasi berhasil! Silakan verifikasi email terlebih dahulu.');
     }
 }

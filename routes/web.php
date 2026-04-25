@@ -1,6 +1,9 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
+
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
 use App\Http\Controllers\Admin\LoanController as AdminLoan;
@@ -22,44 +25,41 @@ Route::get('/', function () {
     return view('landing');
 })->name('landing');
 
-
-/*
-|--------------------------------------------------------------------------
-| GUEST
-|--------------------------------------------------------------------------
-*/
-
 Route::middleware('guest')->group(function () {
-
-    Route::get('/login', [AuthController::class, 'showLogin'])
-        ->name('login');
-
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
 
-    Route::get('/register', [AuthController::class, 'showRegister'])
-        ->name('register');
-
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
 });
-
-
-/*
-|--------------------------------------------------------------------------
-| AUTH
-|--------------------------------------------------------------------------
-*/
 
 Route::middleware('auth')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Logout
+    | EMAIL VERIFICATION
     |--------------------------------------------------------------------------
     */
 
-    Route::post('/logout', [AuthController::class, 'logout'])
-        ->name('logout');
+    Route::get('/email/verify', function () {
+        return view('auth.verify-email');
+    })->name('verification.notice');
 
+    Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
+        $request->fulfill();
+
+        return redirect()->route('siswa.dashboard')
+            ->with('success', 'Email berhasil diverifikasi!');
+    })->middleware(['auth', 'signed'])->name('verification.verify');
+
+    Route::post('/email/verification-notification', function (Request $request) {
+        $request->user()->sendEmailVerificationNotification();
+
+        return back()->with('message', 'Link verifikasi baru telah dikirim!');
+    })->middleware(['throttle:6,1'])->name('verification.send');
+
+
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     /*
     |--------------------------------------------------------------------------
@@ -72,36 +72,14 @@ Route::middleware('auth')->group(function () {
         ->name('admin.')
         ->group(function () {
 
-            /*
-            |--------------------------------------------------------------------------
-            | Dashboard
-            |--------------------------------------------------------------------------
-            */
-
             Route::get('/dashboard', [AdminDashboard::class, 'index'])
                 ->name('dashboard');
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Books & Members
-            |--------------------------------------------------------------------------
-            */
 
             Route::resource('books', BookController::class);
             Route::resource('members', MemberController::class);
 
-            Route::post(
-                '/members/{user}/reset-password',
-                [MemberController::class, 'resetPassword']
-            )->name('members.reset');
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Transaksi
-            |--------------------------------------------------------------------------
-            */
+            Route::post('/members/{user}/reset-password', [MemberController::class, 'resetPassword'])
+                ->name('members.reset');
 
             Route::prefix('transaksi')
                 ->name('transaksi.')
@@ -124,73 +102,31 @@ Route::middleware('auth')->group(function () {
                 ->name('export');
         });
 
-
     /*
     |--------------------------------------------------------------------------
     | SISWA
     |--------------------------------------------------------------------------
     */
 
-    Route::middleware('role:siswa')
+    Route::middleware(['role:siswa', 'verified'])
         ->prefix('siswa')
         ->name('siswa.')
         ->group(function () {
 
-            /*
-            |--------------------------------------------------------------------------
-            | Dashboard
-            |--------------------------------------------------------------------------
-            */
-
             Route::get('/dashboard', [SiswaDashboard::class, 'index'])
                 ->name('dashboard');
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Buku
-            |--------------------------------------------------------------------------
-            */
 
             Route::get('/buku', [SiswaLoan::class, 'index'])
                 ->name('buku.index');
 
-
-            /*
-            |--------------------------------------------------------------------------
-            | Form Pinjam Buku
-            |--------------------------------------------------------------------------
-            */
-
             Route::get('/pinjam/{book}', [SiswaLoan::class, 'create'])
                 ->name('loan.create');
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Submit Peminjaman
-            |--------------------------------------------------------------------------
-            */
 
             Route::post('/pinjam/{book}', [SiswaLoan::class, 'store'])
                 ->name('loan.store');
 
-
-            /*
-            |--------------------------------------------------------------------------
-            | Riwayat Peminjaman
-            |--------------------------------------------------------------------------
-            */
-
             Route::get('/riwayat', [SiswaLoan::class, 'riwayat'])
                 ->name('riwayat');
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Wishlist
-            |--------------------------------------------------------------------------
-            */
 
             Route::prefix('wishlist')
                 ->name('wishlist.')
@@ -205,13 +141,6 @@ Route::middleware('auth')->group(function () {
                     Route::delete('/{wishlist}', [WishlistController::class, 'destroy'])
                         ->name('destroy');
                 });
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | Profile
-            |--------------------------------------------------------------------------
-            */
 
             Route::get('/profile', [MemberController::class, 'profile'])
                 ->name('profile');
